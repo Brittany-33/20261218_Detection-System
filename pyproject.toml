@@ -1,0 +1,10 @@
+[project]
+name = "20261218-pro"
+version = "0.1.0"
+description = "Render 部署的瀏覽器手勢圖片播放器"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+]

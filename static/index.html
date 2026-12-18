@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <title>手勢相簿</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="手勢相簿首頁">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>手勢相簿</span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> 本機即時辨識</div>
+      </header>
+
+      <section class="intro">
+        <div>
+          <p class="eyebrow">A HANDS-FREE GALLERY</p>
+          <h1>用手勢，翻閱回憶。</h1>
+          <p class="subtitle">開啟攝影機，揮揮手就能切換照片。</p>
+        </div>
+        <label class="upload-button" for="image-upload">
+          <span aria-hidden="true">＋</span> 加入照片
+          <input id="image-upload" type="file" accept="image/*" multiple />
+        </label>
+      </section>
+
+      <section class="workspace" aria-label="手勢相簿控制台">
+        <aside class="camera-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CAMERA</p>
+              <h2>手勢控制</h2>
+            </div>
+            <span id="camera-status" class="status-pill"><span></span> 尚未啟動</span>
+          </div>
+
+          <div class="camera-frame" id="camera-frame">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <canvas id="landmark-canvas"></canvas>
+            <div class="camera-placeholder" id="camera-placeholder">
+              <div class="camera-icon" aria-hidden="true">◎</div>
+              <strong>準備好讓雙手登場了嗎？</strong>
+              <span>啟動攝影機，開始用手勢翻頁</span>
+            </div>
+            <div class="camera-overlay"><span class="viewfinder-dot"></span> LIVE VIEW</div>
+          </div>
+
+          <button id="camera-toggle" class="primary-button" type="button">
+            <span aria-hidden="true">◉</span> 啟動攝影機
+          </button>
+
+          <section class="expression-panel" aria-label="表情偵測控制">
+            <div class="expression-heading">
+              <p class="guide-title">表情偵測項目</p>
+              <span id="expression-status" class="expression-status">尚未啟動</span>
+            </div>
+            <div class="expression-tabs" role="group" aria-label="選擇表情偵測項目">
+              <button class="expression-tab active" type="button" data-expression="happy" aria-pressed="true">開心</button>
+              <button class="expression-tab" type="button" data-expression="sad" aria-pressed="false">難過</button>
+              <button class="expression-tab" type="button" data-expression="angry" aria-pressed="false">生氣</button>
+            </div>
+            <p id="expression-result" class="expression-result" aria-live="polite">開啟攝影機後開始偵測</p>
+            <button id="debug-toggle" class="debug-toggle" type="button" aria-expanded="false">開啟除錯模式</button>
+            <div id="expression-debug" class="expression-debug" hidden>
+              <p class="debug-title">即時表情特徵分數</p>
+              <div class="debug-score"><span>開心</span><meter id="score-happy" min="0" max="1" value="0"></meter><output id="score-happy-value">0%</output></div>
+              <div class="debug-score"><span>難過</span><meter id="score-sad" min="0" max="1" value="0"></meter><output id="score-sad-value">0%</output></div>
+              <div class="debug-score"><span>生氣</span><meter id="score-angry" min="0" max="1" value="0"></meter><output id="score-angry-value">0%</output></div>
+              <p id="debug-current" class="debug-current">目前結果：等待攝影機</p>
+              <p id="debug-evidence" class="debug-evidence">判斷依據會顯示在此處。</p>
+              <div class="calibration-row">
+                <button id="neutral-calibrate" class="calibration-button" type="button">校正自然表情</button>
+                <span id="calibration-status">尚未校正</span>
+              </div>
+              <p class="debug-note">門檻：開心 46、難過 43、生氣 48 分；難過須有雙側嘴角線索及至少一項眉眼／嘴唇輔助線索。分數是特徵估計值，並非情緒機率。</p>
+            </div>
+          </section>
+
+          <div class="gesture-guide">
+            <p class="guide-title">手勢快捷鍵</p>
+            <div class="gesture-row"><span class="gesture-symbol">←</span><span>大拇指朝左</span><kbd>上一張</kbd></div>
+            <div class="gesture-row"><span class="gesture-symbol">→</span><span>大拇指朝右</span><kbd>下一張</kbd></div>
+            <div class="gesture-row"><span class="gesture-symbol hand">☝</span><span>只伸出食指</span><kbd>第一張</kbd></div>
+            <div class="gesture-row"><span class="gesture-symbol hand">小</span><span>只伸出小指</span><kbd>最後一張</kbd></div>
+            <div class="gesture-row"><span class="gesture-symbol">👌</span><span>OK 手勢</span><kbd>上下翻轉</kbd></div>
+            <div class="gesture-row"><span class="gesture-symbol">✊</span><span>握拳</span><kbd>白屏</kbd></div>
+          </div>
+          <p id="gesture-message" class="gesture-message" aria-live="polite">提示：大拇指朝左上一張，朝右下一張</p>
+        </aside>
+
+        <section class="gallery-panel panel" aria-label="圖片展示區">
+          <div class="gallery-heading">
+            <div>
+              <p class="eyebrow">YOUR MOMENTS</p>
+              <h2>圖片展示</h2>
+            </div>
+            <span id="image-count" class="count-label">5 張照片</span>
+          </div>
+          <div class="photo-stage" id="photo-stage">
+            <img id="gallery-image" src="/static/images/1.png" alt="圖片 1" />
+            <div class="photo-caption">
+              <span id="photo-title">圖片 1</span>
+              <span id="photo-position">01 / 05</span>
+            </div>
+            <button class="stage-arrow stage-prev" id="stage-prev" type="button" aria-label="上一張">←</button>
+            <button class="stage-arrow stage-next" id="stage-next" type="button" aria-label="下一張">→</button>
+          </div>
+          <div class="gallery-controls">
+            <div class="control-cluster">
+              <button class="icon-button" id="first-button" type="button" aria-label="第一張" title="第一張">|←</button>
+              <button class="icon-button" id="previous-button" type="button" aria-label="上一張" title="上一張">←</button>
+              <button class="icon-button" id="next-button" type="button" aria-label="下一張" title="下一張">→</button>
+              <button class="icon-button" id="last-button" type="button" aria-label="最後一張" title="最後一張">→|</button>
+            </div>
+            <div class="thumb-strip" id="thumb-strip" aria-label="照片縮圖"></div>
+          </div>
+          <p class="privacy-note"><span aria-hidden="true">◈</span> 攝影機畫面只在這個瀏覽器中辨識，不會上傳。</p>
+        </section>
+      </section>
+
+      <footer>用手勢自由翻閱 · 也可以使用按鈕或鍵盤方向鍵</footer>
+    </main>
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
